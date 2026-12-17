@@ -1,0 +1,41 @@
+.settings {
+  max-width: 680px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+}
+
+.status[data-state="ready"] {
+  color: var(--positive);
+}
+
+.status[data-state="unavailable"] {
+  color: var(--negative);
+}
+
+.status > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.help,
+.notes {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.help a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.notes {
+  margin-top: 15px;
+}

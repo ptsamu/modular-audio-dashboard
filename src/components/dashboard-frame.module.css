@@ -1,0 +1,27 @@
+.truncated {
+  min-width: 0;
+  max-width: min(35vw, 300px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.heroContent { min-width: 0; overflow-wrap: anywhere; }
+.account { flex: 1; min-width: 0; }
+.account small { text-transform: capitalize; }
+.logout button {
+  border-radius: 4px;
+  color: var(--rail-muted);
+  font-size: 10px;
+  font-weight: 670;
+}
+.logout button:hover { color: var(--rail-text); text-decoration: underline; }
+.stripeMark {
+  display: inline-grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  font: 800 14px/1 "Inter Tight Variable", sans-serif;
+}
+.period { gap: 3px; padding-right: 6px; }
+.period select { padding: 5px; }
+.viewOnly { color: var(--muted); font-size: 11px; }

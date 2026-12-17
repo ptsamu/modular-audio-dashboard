@@ -1,0 +1,105 @@
+.frame {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.staticGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.staticGrid > [data-section="kpis"] {
+  grid-column: 1 / -1;
+  height: 112px;
+}
+
+.staticGrid > [data-section="revenue"],
+.staticGrid > [data-section="activity"] {
+  height: 336px;
+}
+
+.staticGrid > [data-section="transactions"] {
+  grid-column: 1 / -1;
+  height: 304px;
+}
+
+.panel {
+  min-width: 0;
+  scroll-margin-top: 96px;
+}
+
+.content {
+  height: 100%;
+  min-width: 0;
+  overflow: auto;
+  border-radius: 14px;
+  scrollbar-width: thin;
+}
+
+.panel[data-editing="true"] {
+  outline: 1px dashed color-mix(in srgb, var(--accent) 68%, transparent);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+.handle {
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  right: 10px;
+  display: grid;
+  width: 29px;
+  height: 23px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--accent);
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.interactiveGrid :global(.react-grid-placeholder) {
+  border-radius: 14px;
+  background: var(--accent);
+}
+
+.interactiveGrid .panel[data-editing="true"] > :global(.react-resizable-handle) {
+  z-index: 1;
+  opacity: 1;
+  touch-action: none;
+}
+
+.interactiveGrid .panel[data-editing="true"] > :global(.react-resizable-handle)::after {
+  right: 6px;
+  bottom: 6px;
+  border-color: var(--accent);
+}
+
+@container (min-width: 720px) and (max-width: 959px) {
+  .staticGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  }
+}
+
+@container (max-width: 719px) {
+  .staticGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .staticGrid > [data-section="kpis"] {
+    height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interactiveGrid,
+  .interactiveGrid :global(.react-grid-item) {
+    transition: none;
+  }
+}

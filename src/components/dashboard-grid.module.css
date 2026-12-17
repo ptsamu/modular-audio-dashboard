@@ -1,0 +1,250 @@
+.editor {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+  min-width: 0;
+}
+
+.toolbar,
+.feedback,
+.actions,
+.editingStatus,
+.editHelp,
+.saveStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar,
+.feedback {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.actions {
+  flex-wrap: wrap;
+}
+
+.editingStatus {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.saveStatus {
+  color: var(--quiet);
+}
+
+.saveStatus > svg {
+  color: var(--positive);
+}
+
+.feedback {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  font-size: 13px;
+}
+
+.widgetTools {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  right: 9px;
+  display: flex;
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel);
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.widgetTools > button {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 24px;
+  border-radius: 5px;
+  color: var(--muted);
+}
+
+.widgetTools > button:hover {
+  background: var(--panel-hover);
+  color: var(--text);
+}
+
+.widgetTools > button:last-child:hover {
+  color: var(--negative);
+}
+
+.widgetTools > .dragHandle {
+  color: var(--accent);
+  cursor: grab;
+  touch-action: none;
+}
+
+.widgetTools > .dragHandle:active {
+  cursor: grabbing;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  min-height: 180px;
+  padding: 20px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  background: var(--panel);
+}
+
+.widgetDrawer:global(.ui-dialog-content) {
+  inset: 0 0 0 auto;
+  width: min(100%, 410px);
+  max-height: 100dvh;
+  overflow: auto;
+  padding: 24px;
+  border-radius: 12px 0 0 12px;
+  transform: none;
+}
+
+.registryList,
+.settingsForm,
+.settingField {
+  display: grid;
+  gap: 10px;
+}
+
+.registryButton {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--panel);
+  text-align: start;
+}
+
+.registryButton:hover {
+  background: var(--panel-hover);
+  border-color: var(--accent);
+}
+
+.registryButton > svg {
+  color: var(--accent);
+}
+
+.registryButton strong,
+.registryButton small {
+  display: block;
+}
+
+.registryButton strong { font-size: 14px; }
+
+.registryButton small {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.settingsForm { gap: 14px; }
+
+.settingField {
+  gap: 4px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.settingField label { font-weight: 650; }
+
+.settingField input:not([type="checkbox"]),
+.settingField select {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--canvas);
+  color: var(--text);
+}
+
+.settingField :is(input, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settingField :is(input, select)[aria-invalid="true"] {
+  border-color: var(--negative);
+}
+
+.settingField small { color: var(--muted); }
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkboxLabel input { accent-color: var(--accent); }
+
+.fieldError,
+.settingField .fieldError {
+  color: var(--negative);
+  font-size: 12px;
+}
+
+.widgetDrawer .fieldError { margin-top: 14px; }
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 3px;
+}
+
+.skeletonGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.skeletonGrid > span {
+  height: 336px;
+  border: 1px solid var(--border, #d9d8d0);
+  border-radius: 12px;
+  background: var(--panel, #fbfbf8);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.skeletonGrid > .skeletonMetrics {
+  grid-column: 1 / -1;
+  height: 112px;
+}
+
+.skeletonGrid > .skeletonTable {
+  grid-column: 1 / -1;
+  height: 304px;
+}
+
+@keyframes pulse {
+  50% { opacity: .58; }
+}
+
+@container (max-width: 719px) {
+  .skeletonGrid { grid-template-columns: minmax(0, 1fr); }
+  .skeletonGrid > .skeletonMetrics { height: 240px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonGrid > span { animation: none; }
+}
