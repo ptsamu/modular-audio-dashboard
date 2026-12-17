@@ -8,6 +8,13 @@
       "when": 1797471943245,
       "tag": "0000_initial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797492647256,
+      "tag": "0001_marketing_connections",
+      "breakpoints": true
     }
   ]
 }

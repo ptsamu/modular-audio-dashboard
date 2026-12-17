@@ -1,32 +1,27 @@
-import { ChevronRight, LayoutDashboard, LogOut, Plug, Users } from "lucide-react";
+import { ChevronRight, LayoutDashboard, LineChart, LogOut, Plug } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "@/auth";
-import { listWorkspaces, type getWorkspaceContext, type requireUser } from "@/server/workspace-access";
+import { type getWorkspaceContext, type requireUser } from "@/server/workspace-access";
 import { ManagementFrame, ManagementThemeButton } from "./management-frame";
 import styles from "./management.module.css";
 
 type WorkspaceContext = NonNullable<Awaited<ReturnType<typeof getWorkspaceContext>>>;
 type WorkspaceUser = Awaited<ReturnType<typeof requireUser>>;
 
-export function roleLabel(role: string) {
-  return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
-}
-
 export async function WorkspaceShell({
   user,
   workspace,
   page,
   children,
-}: Readonly<{ user: WorkspaceUser; workspace: WorkspaceContext; page: "Dashboards" | "Members" | "Stripe"; children: ReactNode }>) {
+}: Readonly<{ user: WorkspaceUser; workspace: WorkspaceContext; page: "Dashboards" | "Marketing" | "Stripe"; children: ReactNode }>) {
   const basePath = `/w/${encodeURIComponent(workspace.slug)}`;
-  const workspaces = await listWorkspaces(user.id);
   const displayName = user.name ?? user.email;
   const initials = displayName.trim().split(/\s+/).slice(0, 2).map((word) => word[0]?.toUpperCase()).join("");
   const sections = [
     { label: "Dashboards", href: `${basePath}/dashboards`, icon: LayoutDashboard },
-    { label: "Members", href: `${basePath}/members`, icon: Users },
+    { label: "Marketing", href: `${basePath}/marketing`, icon: LineChart },
     ...(workspace.role === "ADMIN" ? [{ label: "Stripe", href: `${basePath}/stripe`, icon: Plug }] : []),
   ];
 
@@ -50,7 +45,7 @@ export async function WorkspaceShell({
           </span>
           <div className={styles.railName}>
             <strong>{workspace.name}</strong>
-            <small>{roleLabel(workspace.role)}</small>
+            <small>Owner</small>
           </div>
         </div>
         <nav className="workspace-nav" aria-label="Workspace pages">
@@ -62,24 +57,9 @@ export async function WorkspaceShell({
             </Link>
           ))}
         </nav>
-        {workspaces.length > 1 && (
-          <nav className="workspace-nav" aria-label="Switch workspace">
-            <p>Workspaces</p>
-            {workspaces.map((item) => (
-              <Link
-                className="nav-item"
-                key={item.slug}
-                href={`/w/${encodeURIComponent(item.slug)}/dashboards`}
-                aria-current={item.slug === workspace.slug ? "location" : undefined}
-              >
-                <span className={styles.railName}>{item.name}</span>
-              </Link>
-            ))}
-          </nav>
-        )}
         <div className="sidebar-footer">
           <div className="avatar" aria-hidden="true">{initials}</div>
-          <div className={styles.railName}><strong>{displayName}</strong><small>{roleLabel(workspace.role)}</small></div>
+          <div className={styles.railName}><strong>{displayName}</strong><small>Owner</small></div>
         </div>
       </aside>
       <div className="main-shell">
@@ -100,18 +80,6 @@ export async function WorkspaceShell({
           {sections.map(({ label, href }) => (
             <Link key={href} href={href} aria-current={label === page ? "page" : undefined}>{label}</Link>
           ))}
-          {workspaces.length > 1 && (
-            <details>
-              <summary>Workspaces</summary>
-              <div>
-                {workspaces.map((item) => (
-                  <Link key={item.slug} href={`/w/${encodeURIComponent(item.slug)}/dashboards`}>
-                    {item.name}
-                  </Link>
-                ))}
-              </div>
-            </details>
-          )}
         </nav>
         <main id="management-main" className="dashboard-main" tabIndex={-1}>
           {children}

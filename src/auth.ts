@@ -4,7 +4,6 @@ import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { and, eq, isNull } from "drizzle-orm";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import GitHub from "next-auth/providers/github";
-import Resend from "next-auth/providers/resend";
 import { z } from "zod";
 import { getDatabase } from "@/server/db";
 import { accounts, sessions, users, verificationTokens } from "@/server/db/schema";
@@ -21,24 +20,26 @@ const githubEmailsSchema = z.array(
   z.object({ email: z.email(), verified: z.boolean(), primary: z.boolean() }),
 );
 
-export function getEnabledAuthProviders() {
-  return {
-    github: Boolean(process.env.AUTH_GITHUB_ID && process.env.AUTH_GITHUB_SECRET),
-    email: Boolean(process.env.AUTH_RESEND_KEY && process.env.AUTH_EMAIL_FROM),
-  };
+function ownerGitHubId() {
+  const id = process.env.DASHBOARD_OWNER_GITHUB_ID?.trim();
+  return id && /^[1-9]\d{0,19}$/.test(id) ? id : null;
 }
 
 export function isAuthConfigured() {
-  const { github, email } = getEnabledAuthProviders();
-  return Boolean(process.env.DATABASE_URL && process.env.AUTH_SECRET && (github || email));
+  return Boolean(process.env.DATABASE_URL && process.env.AUTH_SECRET
+    && process.env.AUTH_GITHUB_ID && process.env.AUTH_GITHUB_SECRET && ownerGitHubId());
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth(() => {
-  const providers: NextAuthConfig["providers"] = [];
-  const { github, email } = getEnabledAuthProviders();
-
-  if (github) {
-    providers.push(
+  const ownerId = ownerGitHubId();
+  const database = getDatabase();
+  const adapter = DrizzleAdapter(database, {
+    usersTable: users,
+    accountsTable: accounts,
+    sessionsTable: sessions,
+    verificationTokensTable: verificationTokens,
+  });
+  const providers: NextAuthConfig["providers"] = [
       GitHub({
         clientId: process.env.AUTH_GITHUB_ID,
         clientSecret: process.env.AUTH_GITHUB_SECRET,
@@ -77,31 +78,36 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
           },
         },
       }),
-    );
-  }
-
-  if (email) {
-    providers.push(
-      Resend({
-        apiKey: process.env.AUTH_RESEND_KEY,
-        from: process.env.AUTH_EMAIL_FROM,
-        maxAge: 15 * 60,
-      }),
-    );
-  }
+  ];
 
   return {
-    adapter: DrizzleAdapter(getDatabase(), {
-      usersTable: users,
-      accountsTable: accounts,
-      sessionsTable: sessions,
-      verificationTokensTable: verificationTokens,
-    }),
+    adapter: {
+      ...adapter,
+      async getSessionAndUser(token) {
+        if (!ownerId) return null;
+        const result = await adapter.getSessionAndUser?.(token);
+        if (!result) return null;
+
+        const [ownerAccount] = await database
+          .select({ userId: accounts.userId })
+          .from(accounts)
+          .where(and(
+            eq(accounts.userId, result.user.id),
+            eq(accounts.provider, "github"),
+            eq(accounts.providerAccountId, ownerId),
+          ))
+          .limit(1);
+        return ownerAccount ? result : null;
+      },
+    },
     providers,
     pages: { signIn: "/sign-in", error: "/sign-in" },
     session: { strategy: "database" },
     trustHost: true,
     callbacks: {
+      signIn({ account }) {
+        return Boolean(ownerId && account?.provider === "github" && account.providerAccountId === ownerId);
+      },
       session({ session, user }) {
         session.user.id = user.id;
         return session;

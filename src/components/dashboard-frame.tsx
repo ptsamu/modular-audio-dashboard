@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChevronRight, LayoutDashboard, Menu, Moon, Sun, Users, X } from "lucide-react";
+import { CalendarDays, ChevronRight, LayoutDashboard, Menu, LineChart, Moon, Sun, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -64,7 +64,7 @@ export function DashboardFrame({ dashboardName, workspaceName, memberName, role,
             <ChevronRight size={16} aria-hidden="true" />
             <span className={styles.truncated}>{dashboardName}</span>
           </span>
-          <Link className="nav-item" href={`${workspacePath}/members`}><Users size={17} aria-hidden="true" />Members</Link>
+          <Link className="nav-item" href={`${workspacePath}/marketing`}><LineChart size={17} aria-hidden="true" />Marketing</Link>
           {role === "ADMIN" && (
             <Link className="nav-item" href={`${workspacePath}/stripe`}>
               <span className={styles.stripeMark} aria-hidden="true">S</span>Stripe
@@ -74,7 +74,7 @@ export function DashboardFrame({ dashboardName, workspaceName, memberName, role,
 
         <div className="sidebar-footer">
           <div className="avatar" aria-hidden="true">{initials}</div>
-          <div className={styles.account}><strong className={styles.truncated}>{memberName}</strong><small>{role.toLowerCase()}</small></div>
+          <div className={styles.account}><strong className={styles.truncated}>{memberName}</strong><small>Owner</small></div>
           <form action={logout} className={styles.logout}><button type="submit">Sign out</button></form>
         </div>
       </aside>

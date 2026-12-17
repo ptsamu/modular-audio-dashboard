@@ -9,7 +9,6 @@ import { getDatabase, type DatabaseTransaction } from "@/server/db";
 import {
   dashboards,
   memberships,
-  users,
   workspaces,
   type WorkspaceRole,
 } from "@/server/db/schema";
@@ -63,25 +62,10 @@ export async function getWorkspaceContext(slug: string, userId: string): Promise
     })
     .from(workspaces)
     .innerJoin(memberships, eq(memberships.workspaceId, workspaces.id))
-    .where(and(eq(workspaces.slug, slug), eq(memberships.userId, userId)))
+    .where(and(eq(workspaces.slug, slug), eq(workspaces.personalOwnerId, userId), eq(memberships.userId, userId)))
     .limit(1);
 
   return context ?? null;
-}
-
-export async function listWorkspaces(userId: string): Promise<WorkspaceContext[]> {
-  return getDatabase()
-    .select({
-      workspaceId: workspaces.id,
-      slug: workspaces.slug,
-      name: workspaces.name,
-      role: memberships.role,
-      userId: memberships.userId,
-    })
-    .from(memberships)
-    .innerJoin(workspaces, eq(memberships.workspaceId, workspaces.id))
-    .where(eq(memberships.userId, userId))
-    .orderBy(asc(workspaces.createdAt), asc(workspaces.id));
 }
 
 export async function ensurePersonalWorkspace(userId: string) {
@@ -130,21 +114,6 @@ export async function ensurePersonalWorkspace(userId: string) {
 
     return { ...workspace, dashboardId: dashboard?.id ?? null };
   });
-}
-
-export async function listWorkspaceMembers(context: WorkspaceContext) {
-  return getDatabase()
-    .select({
-      id: users.id,
-      name: users.name,
-      email: users.email,
-      image: users.image,
-      role: memberships.role,
-    })
-    .from(memberships)
-    .innerJoin(users, eq(users.id, memberships.userId))
-    .where(eq(memberships.workspaceId, context.workspaceId))
-    .orderBy(asc(users.name), asc(users.email));
 }
 
 export async function withWorkspaceRoles<T>(

@@ -1,6 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { ManagementFrame, ManagementThemeButton } from "./management-frame";
 import styles from "./management.module.css";
@@ -27,7 +25,6 @@ export function AuthShell({
             <h1>{title}</h1>
             <p className={styles.lede}>{description}</p>
             {children}
-            <Link href="/demo" className={styles.demoLink}>Explore the sample dashboard <ArrowUpRight size={14} /></Link>
           </div>
         </main>
       </div>

@@ -156,3 +156,10 @@ export const stripeConnections = pgTable("stripe_connections", {
   currency: text("currency").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
+
+export const marketingConnections = pgTable("marketing_connections", {
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  source: text("source").notNull(),
+  encryptedSettings: text("encrypted_settings").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+}, (table) => [primaryKey({ columns: [table.workspaceId, table.source] })]);
